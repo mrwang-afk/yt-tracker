@@ -50,6 +50,10 @@ jobs:
           if [ -f datos.enc.json ]; then cp datos.enc.json _web/; fi
       - uses: actions/upload-pages-artifact@v5
         with:
+          # Nombre distinto en cada intento: si no, repetir una ejecución fallida choca con la anterior.
+          name: github-pages-${{ github.run_attempt }}
           path: _web
       - id: web
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
