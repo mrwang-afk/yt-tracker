@@ -46,7 +46,7 @@ header h1 { font-size: 1.5rem }
 #panel main { display: grid; gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)) }
 section { background: var(--panel); padding: 24px; border-radius: 4px }
 .papel { grid-column: span 4 } .cifra { grid-column: span 4 }
-.mes { grid-column: span 7 } .tareas { grid-column: span 5 } .monetizacion { grid-column: 1 / -1 }
+.mes { grid-column: 1 / -1 } .monetizacion { grid-column: span 8 } .tareas { grid-column: span 4 }
 
 /* El billete rasgado del logo */
 .papel { background: var(--papel); color: var(--negro); border-radius: 4px 0 0 4px; padding-right: 44px; display: flex; flex-direction: column;
@@ -69,7 +69,7 @@ section { background: var(--panel); padding: 24px; border-radius: 4px }
 .cifra .nota { margin-top: 12px }
 
 .titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px }
-.titulo > button { padding: 0; white-space: nowrap }
+.titulo > button { white-space: nowrap; font-size: .875rem; padding: 9px 16px }
 .fila { margin-bottom: 20px }
 .fila-t { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 7px }
 .fila-t span:last-child { color: var(--tinta2); font-variant-numeric: tabular-nums }
@@ -78,6 +78,13 @@ section { background: var(--panel); padding: 24px; border-radius: 4px }
 .barra > i { position: absolute; inset: 0 auto 0 0; border-radius: 3px }
 .barra > u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--tinta); box-shadow: 0 0 0 2px var(--panel) }
 .hecho { color: var(--bien) !important; font-weight: 700 }
+
+.mes h2 { font-size: 1.75rem }
+.mes .titulo { align-items: center; margin-bottom: 20px }
+#objetivos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 8px 48px }
+.mes .fila-t { align-items: baseline }
+.mes .fila-t b { font-size: 1.75rem; letter-spacing: -.02em }
+.mes .barra { height: 18px }
 
 #tareas { list-style: none }
 #tareas li { display: flex; align-items: center; border-bottom: 1px solid var(--linea) }
@@ -102,7 +109,8 @@ dialog::backdrop { background: rgb(0 0 0 / .7) }
 
 @media (max-width: 900px) {
   .papel { grid-column: 1 / -1; min-height: 220px } .cifra { grid-column: span 6 }
-  .mes, .tareas { grid-column: 1 / -1 }
+  .monetizacion, .tareas { grid-column: 1 / -1 }
+  .monetizacion { order: 1 }
 }
 @media (max-width: 620px) {
   #panel { padding: 16px 16px 40px } section { padding: 20px }

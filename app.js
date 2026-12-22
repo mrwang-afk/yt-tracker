@@ -166,7 +166,7 @@ function fila(nombre, valor, meta, clase, formato, ritmo) {
 function pintarMes(c) {
   const hoy = new Date(), mes = hoy.toLocaleDateString("es-ES", { month: "long" });
   const diasMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), ritmo = hoy.getDate() / diasMes;
-  $("t-mes").textContent = `Objetivos de ${mes}`;
+  $("t-mes").textContent = `Objetivo mensual: ${mes}`;
   const { objetivos } = ajustesDe(c), { cifras: [subs0, s0, l0], desde } = inicioDeMes(c);
   const dia1 = fecha().slice(0, 8) + "01", empezoEsteMes = c.videos.every(v => fecha(new Date(v.fecha)) >= dia1);
   let horasMes = null;
@@ -180,7 +180,8 @@ function pintarMes(c) {
   ].filter(f => f[2] > 0);
   $("objetivos").replaceChildren(...filas.map(f => fila(...f, ritmo)));
   const quedan = diasMes - hoy.getDate();
-  $("mes-nota").textContent = !filas.length ? "Aún no hay objetivos. Pulsa «Editar objetivos» para fijarlos."
+  $("editar").textContent = filas.length ? "Cambiar objetivo" : "Fijar objetivo";
+  $("mes-nota").textContent = !filas.length ? "Todavía no has fijado el objetivo de este mes. Elige cuántos suscriptores, visitas u horas quieres sumar y aquí verás una barra para cada uno."
     : `La marca vertical señala dónde deberías ir hoy. ${quedan === 0 ? "Hoy es el último día" : quedan === 1 ? "Queda 1 día" : `Quedan ${quedan} días`} de ${mes}.`
       + (desde ? ` Se cuenta desde el ${new Date(desde + "T12:00").toLocaleDateString("es-ES", { day: "numeric", month: "long" })}, el primer día con datos.` : "");
 }
@@ -244,7 +245,7 @@ function pintar() {
   $("horas").textContent = h ? horas(h.s + h.l) : "Sin datos";
   if (h) reparto($("horas-reparto"), h.s, h.l, horas); else $("horas-reparto").replaceChildren();
   $("horas-nota").textContent = c.dias ? `YouTube publica las horas con unos 2 días de retraso. Última lectura: ${new Date(c.horas_al).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}.`
-    : h ? "Escritas a mano en «Editar objetivos»." : "Conecta YouTube Analytics o escríbelas en «Editar objetivos».";
+    : h ? "Escritas a mano desde «Objetivo mensual»." : "Escríbelas con el botón de «Objetivo mensual».";
   pintarMes(c);
   pintarNiveles(c);
   if (clavesHechas !== fecha()) pintarTareas();

@@ -20,7 +20,7 @@ El repositorio es público. Las cifras se guardan cifradas (AES-256-GCM) en `dat
 
 ## Horas de reproducción automáticas
 
-YouTube solo da las horas al dueño del canal. Sin este paso se pueden escribir a mano en «Editar objetivos».
+YouTube solo da las horas al dueño del canal. Sin este paso se pueden escribir a mano con el botón de «Objetivo mensual».
 
 1. En el mismo proyecto de Google Cloud activa *YouTube Analytics API*.
 2. Configura la pantalla de consentimiento de Google. Si ofrece el tipo de público *Personal*, elígelo: en modo *Testing* el permiso caduca a los 7 días.
