@@ -1,0 +1,110 @@
+@font-face { font-family: Inter; font-weight: 500; src: url(assets/Inter-Medium.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: Inter; font-weight: 700; src: url(assets/Inter-Bold.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "DM Serif Display"; src: url(assets/DMSerifDisplay.woff2) format("woff2"); font-display: swap }
+
+:root {
+  color-scheme: dark;
+  --fondo: #101012; --panel: #17171a; --linea: #303034; --carril: #2b2b30;
+  --tinta: #f0e8d6; --tinta2: #aaa59a; --papel: #f0e8d6; --negro: #101012;
+  --shorts: #e23636; --largos: #338ced; --bien: #53c556;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: 500 16px/1.5 Inter, system-ui, sans-serif }
+h1, h2, p, ul { margin: 0; padding: 0 }
+h1, h2 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; line-height: 1.15; text-wrap: balance }
+h2 { font-size: 1.375rem }
+button, input { font: inherit; color: inherit }
+button { cursor: pointer; border: 0; background: none }
+:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; border-radius: 4px }
+.nota { color: var(--tinta2); font-size: .875rem; max-width: 65ch }
+.discreto { color: var(--tinta2); font-size: .875rem; padding: 10px 0; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--linea) }
+.discreto:hover { color: var(--tinta); text-decoration-color: currentColor }
+.principal { background: var(--papel); color: var(--negro); font-weight: 700; padding: 11px 22px; border-radius: 4px }
+.principal:hover { background: #fff }
+input:not([type=checkbox]) { width: 100%; min-width: 0; background: var(--fondo); border: 1px solid #5a5a60; border-radius: 4px; padding: 10px 12px }
+input::placeholder { color: var(--tinta2) }
+
+.entrada { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center }
+.entrada img { border-radius: 50% }
+.entrada h1 { font-size: 2rem }
+.entrada form { display: grid; gap: 12px; width: min(320px, 85vw); text-align: left }
+.entrada #error-clave { min-height: 1.5em; font-size: .875rem }
+.entrada #sin-datos { max-width: 44ch; color: var(--tinta2) }
+.casilla { display: flex; gap: 10px; align-items: center; font-size: .875rem }
+input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--papel); flex: none }
+
+#panel { max-width: 1160px; margin: auto; padding: 20px 24px 56px }
+header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; flex-wrap: wrap }
+#logo { border-radius: 50%; border: 1px solid var(--linea) }
+header h1 { font-size: 1.5rem }
+#canales { display: flex; gap: 6px; flex-wrap: wrap }
+#canales button { padding: 10px 14px; border: 1px solid var(--linea); border-radius: 4px; font-size: .875rem; color: var(--tinta2) }
+#canales button[aria-current] { color: var(--tinta); border-color: var(--tinta) }
+#salir { margin-left: auto }
+
+#panel main { display: grid; gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)) }
+section { background: var(--panel); padding: 24px; border-radius: 4px }
+.papel { grid-column: span 4 } .cifra { grid-column: span 4 }
+.mes { grid-column: span 7 } .tareas { grid-column: span 5 } .monetizacion { grid-column: 1 / -1 }
+
+/* El billete rasgado del logo */
+.papel { background: var(--papel); color: var(--negro); border-radius: 4px 0 0 4px; padding-right: 44px; display: flex; flex-direction: column;
+  clip-path: polygon(0 0, 96% 0, 93% 9%, 98% 18%, 94% 29%, 99% 41%, 95% 50%, 100% 61%, 94% 70%, 97% 82%, 93% 91%, 96% 100%, 0 100%) }
+.papel > p:first-child { font-weight: 700 }
+.heroe { font-weight: 700; font-size: clamp(4rem, 9vw, 6.25rem); line-height: 1.1; letter-spacing: -.045em; margin: auto 0 }
+.heroe.largo { font-size: clamp(2.75rem, 5.4vw, 3.75rem) }
+.estado { display: flex; gap: 8px; align-items: baseline; font-size: .875rem }
+.punto { width: 9px; height: 9px; border-radius: 50%; background: #77736a; flex: none }
+.vivo .punto { background: var(--shorts) }
+
+.grande { font-weight: 700; font-size: 2.5rem; line-height: 1.2; letter-spacing: -.03em; margin: 6px 0 14px }
+.reparto { display: flex; gap: 2px; height: 14px; margin-bottom: 14px }
+.reparto i { border-radius: 3px; min-width: 3px }
+.s { background: var(--shorts) } .l { background: var(--largos) } .c { background: var(--papel) }
+.leyenda { display: grid; grid-template-columns: auto 1fr auto auto; gap: 6px 10px; align-items: center; font-variant-numeric: tabular-nums }
+.leyenda i { width: 12px; height: 12px; border-radius: 3px }
+.leyenda b { text-align: right }
+.leyenda small { color: var(--tinta2); font-size: .875rem; text-align: right; min-width: 3.2em }
+.cifra .nota { margin-top: 12px }
+
+.titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px }
+.titulo > button { padding: 0; white-space: nowrap }
+.fila { margin-bottom: 20px }
+.fila-t { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 7px }
+.fila-t span:last-child { color: var(--tinta2); font-variant-numeric: tabular-nums }
+.fila-t b { color: var(--tinta) }
+.barra { position: relative; height: 12px; background: var(--carril); border-radius: 3px }
+.barra > i { position: absolute; inset: 0 auto 0 0; border-radius: 3px }
+.barra > u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--tinta); box-shadow: 0 0 0 2px var(--panel) }
+.hecho { color: var(--bien) !important; font-weight: 700 }
+
+#tareas { list-style: none }
+#tareas li { display: flex; align-items: center; border-bottom: 1px solid var(--linea) }
+#tareas label { display: flex; gap: 12px; align-items: center; flex: 1; padding: 12px 0; cursor: pointer; min-width: 0; overflow-wrap: anywhere }
+#tareas input:checked + span { text-decoration: line-through; text-decoration-color: var(--shorts); text-decoration-thickness: 2px; color: var(--tinta2) }
+#tareas button { color: var(--tinta2); width: 40px; height: 40px; flex: none; font-size: 1.125rem }
+#tareas button:hover { color: var(--tinta) }
+#tareas-cuenta { color: var(--tinta2); font-variant-numeric: tabular-nums }
+#nueva-tarea { display: flex; gap: 14px; margin-top: 16px }
+
+#niveles { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 48px; margin: 18px 0 4px }
+.nivel h3 { font: 700 1rem/1.4 Inter, sans-serif; margin: 0 }
+.nivel > p { color: var(--tinta2); font-size: .875rem; margin-bottom: 18px }
+.una { color: var(--tinta2); font-size: .875rem; margin: 0 0 12px; padding-top: 14px; border-top: 1px solid var(--linea) }
+
+dialog { background: var(--panel); color: var(--tinta); border: 1px solid var(--linea); border-radius: 4px; width: min(440px, calc(100vw - 32px)); padding: 24px }
+dialog::backdrop { background: rgb(0 0 0 / .7) }
+#campos { display: grid; gap: 12px; margin: 18px 0 }
+#campos label { display: grid; gap: 5px; font-size: .875rem }
+#campos h3 { font: 700 1rem Inter, sans-serif; margin: 10px 0 0 }
+.botones { display: flex; justify-content: flex-end; gap: 20px }
+
+@media (max-width: 900px) {
+  .papel { grid-column: 1 / -1; min-height: 220px } .cifra { grid-column: span 6 }
+  .mes, .tareas { grid-column: 1 / -1 }
+}
+@media (max-width: 620px) {
+  #panel { padding: 16px 16px 40px } section { padding: 20px }
+  .cifra { grid-column: 1 / -1 } #niveles { grid-template-columns: 1fr }
+}

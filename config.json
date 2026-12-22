@@ -1,0 +1,12 @@
+{
+  "zona_horaria": "Europe/Madrid",
+  "canales": [
+    {
+      "clave": "PAPEL",
+      "id": "UC93QddflrejE3SH_NhsWCZA",
+      "nombre": "Nada Más Que Papel",
+      "usuario": "@nmqpapel",
+      "logo": "assets/nada-mas-que-papel.png"
+    }
+  ]
+}

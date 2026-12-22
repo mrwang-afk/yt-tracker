@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<title>Tracker de canales</title>
+<link rel="icon" href="assets/nada-mas-que-papel.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="entrada" class="entrada" hidden>
+  <img src="assets/nada-mas-que-papel.png" alt="" width="96" height="96">
+  <h1>Tracker de canales</h1>
+  <form id="form-clave">
+    <label for="clave">Contraseña</label>
+    <input id="clave" type="password" autocomplete="current-password" required>
+    <label class="casilla"><input id="recordar" type="checkbox"> Recordar en este dispositivo</label>
+    <button class="principal">Abrir</button>
+    <p id="error-clave" role="alert"></p>
+  </form>
+  <p id="sin-datos" hidden>Todavía no hay datos. Añade los secretos en GitHub y ejecuta «Actualizar y publicar» en la pestaña Actions.</p>
+</main>
+
+<div id="panel" hidden>
+  <header>
+    <img id="logo" alt="" width="44" height="44">
+    <h1 id="nombre"></h1>
+    <nav id="canales" aria-label="Canales"></nav>
+    <button id="salir" class="discreto">Cerrar sesión</button>
+  </header>
+
+  <main>
+    <section class="papel" aria-label="Suscriptores">
+      <p>Suscriptores</p>
+      <p id="subs" class="heroe"></p>
+      <p id="estado" class="estado"><span class="punto"></span><span id="estado-texto"></span></p>
+    </section>
+
+    <section class="cifra" aria-labelledby="t-vistas">
+      <h2 id="t-vistas">Visitas totales</h2>
+      <p id="vistas" class="grande"></p>
+      <div id="vistas-reparto"></div>
+    </section>
+
+    <section class="cifra" aria-labelledby="t-horas">
+      <h2 id="t-horas">Horas de reproducción</h2>
+      <p id="horas" class="grande"></p>
+      <div id="horas-reparto"></div>
+      <p id="horas-nota" class="nota"></p>
+    </section>
+
+    <section class="mes" aria-labelledby="t-mes">
+      <div class="titulo"><h2 id="t-mes"></h2><button id="editar" class="discreto">Editar objetivos</button></div>
+      <div id="objetivos"></div>
+      <p id="mes-nota" class="nota"></p>
+    </section>
+
+    <section class="tareas" aria-labelledby="t-tareas">
+      <div class="titulo"><h2 id="t-tareas">Tareas de hoy</h2><span id="tareas-cuenta"></span></div>
+      <ul id="tareas"></ul>
+      <form id="nueva-tarea">
+        <input id="tarea-texto" aria-label="Nueva tarea" placeholder="Añadir una tarea" maxlength="120" required>
+        <button class="discreto">Añadir</button>
+      </form>
+    </section>
+
+    <section class="monetizacion" aria-labelledby="t-mon">
+      <h2 id="t-mon">Camino a la monetización</h2>
+      <div id="niveles"></div>
+      <p id="mon-nota" class="nota"></p>
+    </section>
+  </main>
+</div>
+
+<dialog id="ajustes" aria-labelledby="t-ajustes">
+  <form method="dialog" id="form-ajustes">
+    <h2 id="t-ajustes">Objetivos de cada mes</h2>
+    <p class="nota">Lo que quieres sumar en un mes. Deja en blanco lo que no quieras seguir. Se guarda en este navegador.</p>
+    <div id="campos"></div>
+    <div class="botones"><button value="no" formnovalidate class="discreto">Cancelar</button><button value="si" class="principal">Guardar</button></div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
