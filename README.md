@@ -26,6 +26,8 @@ YouTube solo da estas cifras al dueño del canal. Sin este paso las horas se pue
 2. [Activa en ese mismo proyecto](https://console.cloud.google.com/flows/enableapi?apiid=youtubeanalytics.googleapis.com,youtubereporting.googleapis.com) *YouTube Analytics API* y *YouTube Reporting API*.
 3. Ejecuta `python3 autorizar.py`, elige el canal y pega el resultado como secreto `YT_ANALYTICS_PAPEL`.
 
+Si Google responde `client_user_mismatch`, has aceptado con una cuenta distinta de la que creó el cliente. Si el programa no encuentra el archivo, pásale su ruta: `python3 autorizar.py ruta/al/cliente.json`.
+
 La API no da el dato «se quedaron viendo / deslizaron» de los Shorts: solo está en YouTube Studio.
 
 ## Añadir otro canal
