@@ -33,9 +33,7 @@ jobs:
           TRACKER_PASSWORD: ${{ secrets.TRACKER_PASSWORD }}
           TRACKER_AJUSTES: ${{ secrets.TRACKER_AJUSTES }}
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN_PAPEL: ${{ secrets.YT_REFRESH_TOKEN_PAPEL }}
+          YT_ANALYTICS_PAPEL: ${{ secrets.YT_ANALYTICS_PAPEL }}
       - name: Guardar los datos cifrados
         run: |
           [ -f datos.enc.json ] || exit 0

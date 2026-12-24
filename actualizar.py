@@ -4,11 +4,10 @@
 Variables de entorno (secretos del repositorio):
   TRACKER_PASSWORD         contraseña de la página (mínimo 12 caracteres)
   YT_API_KEY               clave de YouTube Data API v3
-  YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN_<CLAVE>
-                           opcionales: horas de reproducción (YouTube Analytics)
+  YT_ANALYTICS_<CLAVE>     opcional: permiso que genera autorizar.py (horas, retención y CTR)
   TRACKER_AJUSTES          opcional: JSON con los objetivos y tareas iniciales
 """
-import base64, datetime as dt, json, os, re, sys, urllib.error, urllib.parse, urllib.request
+import base64, csv, datetime as dt, io, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 from cryptography.exceptions import InvalidTag
@@ -21,6 +20,8 @@ ITERACIONES = 600_000
 SHORT_MAX_S = 180
 DATA = "https://www.googleapis.com/youtube/v3/"
 ANALYTICS = "https://youtubeanalytics.googleapis.com/v2/reports"
+REPORTING = "https://youtubereporting.googleapis.com/v1/"
+INFORME_CTR = "channel_reach_basic_a1"
 
 
 def clave_aes(password, sal, iteraciones):
@@ -40,13 +41,19 @@ def descifrar(sobre, password):
     return json.loads(AESGCM(clave_aes(password, b("sal"), sobre["iter"])).decrypt(b("iv"), b("datos"), None))
 
 
-def pedir(url, params=None, cabeceras=None, cuerpo=None):
+def pedir(url, params=None, cabeceras=None, cuerpo=None, json_cuerpo=None):
     if params:
         url += "?" + urllib.parse.urlencode(params)
-    datos = urllib.parse.urlencode(cuerpo).encode() if cuerpo else None
+    datos, cabeceras = urllib.parse.urlencode(cuerpo).encode() if cuerpo else None, dict(cabeceras or {})
+    if json_cuerpo:
+        datos, cabeceras["Content-Type"] = json.dumps(json_cuerpo).encode(), "application/json"
+    return json.loads(descargar(url, cabeceras, datos))
+
+
+def descargar(url, cabeceras, datos=None):
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, datos, cabeceras or {}), timeout=30) as r:
-            return json.load(r)
+        with urllib.request.urlopen(urllib.request.Request(url, datos, cabeceras), timeout=60) as r:
+            return r.read().decode()
     except urllib.error.HTTPError as e:
         # La URL lleva la clave: nunca se escribe en el registro, que es público.
         detalle = e.read().decode(errors="replace")
@@ -90,21 +97,69 @@ def videos_publicos(lista_subidas):
     return videos
 
 
-def analitica(refresh, desde, hasta):
+def permiso(secreto):
+    """Cabecera de autorización a partir del secreto que genera autorizar.py."""
+    token = pedir("https://oauth2.googleapis.com/token",
+                  cuerpo={**json.loads(secreto), "grant_type": "refresh_token"})["access_token"]
+    return {"Authorization": "Bearer " + token}
+
+
+def tipo_corto(tipo):
+    return "s" if tipo.lower() == "shorts" else "l"
+
+
+def horas_por_dia(canal, auth, desde, hasta):
     """Filas por día: [fecha, 's' | 'l', vistas con interacción, minutos]."""
-    token = pedir("https://oauth2.googleapis.com/token", cuerpo={
-        "client_id": os.environ["YT_CLIENT_ID"], "client_secret": os.environ["YT_CLIENT_SECRET"],
-        "refresh_token": refresh, "grant_type": "refresh_token"})["access_token"]
-    r = pedir(ANALYTICS, {"ids": "channel==MINE", "startDate": desde, "endDate": hasta,
+    r = pedir(ANALYTICS, {"ids": "channel==" + canal, "startDate": desde, "endDate": hasta,
                           "dimensions": "day,creatorContentType", "sort": "day",
-                          "metrics": "engagedViews,estimatedMinutesWatched"},
-              {"Authorization": "Bearer " + token})
+                          "metrics": "engagedViews,estimatedMinutesWatched"}, auth)
     dias = {}
     for dia, tipo, vistas, minutos in r.get("rows") or []:
-        fila = dias.setdefault((dia, "s" if tipo.lower() == "shorts" else "l"), [0, 0])
+        fila = dias.setdefault((dia, tipo_corto(tipo)), [0, 0])
         fila[0] += vistas
         fila[1] += minutos
     return [[d, t, *v] for (d, t), v in sorted(dias.items())]
+
+
+def retencion(canal, auth, desde, hasta):
+    """{'s' | 'l': [% medio visto, duración media en segundos]}"""
+    r = pedir(ANALYTICS, {"ids": "channel==" + canal, "startDate": desde, "endDate": hasta,
+                          "dimensions": "creatorContentType",
+                          "metrics": "averageViewPercentage,averageViewDuration"}, auth)
+    return {tipo_corto(tipo): [pct, seg] for tipo, pct, seg in r.get("rows") or []
+            if tipo.lower() in ("shorts", "video_on_demand", "videoondemand")}
+
+
+def miniaturas(auth, previo, cortos):
+    """Impresiones y CTR de las miniaturas. YouTube solo los da en informes diarios que hay que encargar antes.
+
+    'dias' guarda por fecha [impresiones Shorts, impresiones × CTR Shorts, impresiones largos, impresiones × CTR largos].
+    """
+    encargos = pedir(REPORTING + "jobs", cabeceras=auth).get("jobs", [])
+    encargo = next((e for e in encargos if e["reportTypeId"] == INFORME_CTR), None) or \
+        pedir(REPORTING + "jobs", cabeceras=auth, json_cuerpo={"reportTypeId": INFORME_CTR, "name": "yt-tracker"})
+    estado = {"dias": dict(previo["dias"]), "hasta": previo["hasta"], "max": previo["max"]} if previo \
+        else {"dias": {}, "hasta": None, "max": 0}
+    informes, pagina = [], None
+    while True:
+        params = {k: v for k, v in (("createdAfter", estado["hasta"]), ("pageToken", pagina)) if v}
+        r = pedir(REPORTING + f"jobs/{encargo['id']}/reports", params, auth)
+        informes += r.get("reports", [])
+        pagina = r.get("nextPageToken")
+        if not pagina:
+            break
+    for informe in sorted(informes, key=lambda x: x["createTime"]):
+        dias = {}
+        for f in csv.DictReader(io.StringIO(descargar(informe["downloadUrl"], auth))):
+            n, ctr = int(f["video_thumbnail_impressions"]), float(f["video_thumbnail_impressions_ctr"] or 0)
+            fila = dias.setdefault(f"{f['date'][:4]}-{f['date'][4:6]}-{f['date'][6:]}", [0, 0, 0, 0])
+            k = 0 if f["video_id"] in cortos else 2
+            fila[k] += n
+            fila[k + 1] += n * ctr
+            estado["max"] = max(estado["max"], ctr)
+        estado["dias"].update(dias)  # un informe corregido sustituye al anterior del mismo día
+        estado["hasta"] = informe["createTime"]
+    return estado
 
 
 def main():
@@ -138,15 +193,19 @@ def main():
         videos = videos_publicos(canal["contentDetails"]["relatedPlaylists"]["uploads"])
         suma = lambda short: sum(v["vistas"] for v in videos if v["short"] == short)
         historia = {**previo.get("historia", {}), hoy: [int(est["subscriberCount"]), suma(True), suma(False)]}
-        dias, horas_al = previo.get("dias"), previo.get("horas_al")
-        refresh = os.environ.get("YT_REFRESH_TOKEN_" + c["clave"])
-        if refresh and videos:
+        privado = {k: previo.get(k) for k in ("dias", "horas_al", "retencion", "ctr")}
+        secreto = os.environ.get("YT_ANALYTICS_" + c["clave"])
+        if secreto and videos:
             try:
-                dias, horas_al = analitica(refresh, min(v["fecha"] for v in videos)[:10], hoy), ahora.isoformat()
+                auth, hace28 = permiso(secreto), (ahora.date() - dt.timedelta(28)).isoformat()
+                privado["dias"] = horas_por_dia(c["id"], auth, min(v["fecha"] for v in videos)[:10], hoy)
+                privado["horas_al"] = ahora.isoformat()
+                privado["retencion"] = retencion(c["id"], auth, hace28, hoy)
+                privado["ctr"] = miniaturas(auth, privado["ctr"], {v["id"] for v in videos if v["short"]})
             except RuntimeError as e:
-                fallos.append(f"{c['nombre']}: no se han podido leer las horas. {e}")
+                fallos.append(f"{c['nombre']}: no se han podido leer todos los datos de Analytics. {e}")
         canales.append({**c, "subs": int(est["subscriberCount"]), "vistas": int(est["viewCount"]),
-                        "videos": videos, "historia": historia, "dias": dias, "horas_al": horas_al})
+                        "videos": videos, "historia": historia, **privado})
 
     datos = {"generado": ahora.isoformat(), "api_key": os.environ["YT_API_KEY"],
              "ajustes": json.loads(os.environ.get("TRACKER_AJUSTES") or "{}"), "canales": canales}

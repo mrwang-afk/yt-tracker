@@ -207,6 +207,23 @@ function pintarNiveles(c) {
     + "Las horas de Shorts no cuentan para la monetización. YouTube Studio muestra la cifra oficial, que descuenta los anuncios y los vídeos privados.";
 }
 
+function pintarRendimiento(c) {
+  $("rendimiento").hidden = !c.retencion;
+  if (!c.retencion) return;
+  const desde = haceDias(28), dias = Object.entries(c.ctr?.dias || {}).filter(([d]) => d >= desde).map(([, v]) => v);
+  // YouTube no aclara si el CTR viene de 0 a 1 o de 0 a 100: un valor mayor que 1 solo puede ser un porcentaje.
+  const escala = c.ctr?.max > 1 ? 1 : 100;
+  const minSeg = s => s < 60 ? num(s) + " s" : `${Math.floor(s / 60)}:${dosCifras(Math.floor(s % 60))} min`;
+  $("ren-filas").replaceChildren(...[["Shorts", "s", 0], ["Vídeos largos", "l", 2]].map(([nombre, tipo, k]) => {
+    const r = c.retencion[tipo], imp = suma(dias, d => d[k]);
+    const th = el("th", { scope: "row" }, el("i", { className: tipo }), nombre);
+    return el("tr", {}, th, ...[r ? num(r[0], 1) + " %" : "–", r ? minSeg(r[1]) : "–", dias.length ? num(imp) : "–",
+      imp ? num(escala * suma(dias, d => d[k + 1]) / imp, 1) + " %" : "–"].map(t => el("td", { textContent: t })));
+  }));
+  $("ren-nota").textContent = dias.length ? "El CTR es el porcentaje de veces que alguien ve la miniatura y hace clic."
+    : "YouTube prepara el CTR en informes diarios. Los primeros tardan unos días en llegar.";
+}
+
 function pintarTareas() {
   const lista = leer("tareas") || (datos.ajustes.tareas || TAREAS), hoy = fecha();
   const marcadas = leer("hechas"), hechas = new Set(marcadas?.dia === hoy ? marcadas.tareas : []);
@@ -247,6 +264,7 @@ function pintar() {
   $("horas-nota").textContent = c.dias ? `YouTube publica las horas con unos 2 días de retraso. Última lectura: ${new Date(c.horas_al).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}.`
     : h ? "Escritas a mano desde «Objetivo mensual»." : "Escríbelas con el botón de «Objetivo mensual».";
   pintarMes(c);
+  pintarRendimiento(c);
   pintarNiveles(c);
   if (clavesHechas !== fecha()) pintarTareas();
 }

@@ -46,7 +46,7 @@ header h1 { font-size: 1.5rem }
 #panel main { display: grid; gap: 16px; grid-template-columns: repeat(12, minmax(0, 1fr)) }
 section { background: var(--panel); padding: 24px; border-radius: 4px }
 .papel { grid-column: span 4 } .cifra { grid-column: span 4 }
-.mes { grid-column: 1 / -1 } .monetizacion { grid-column: span 8 } .tareas { grid-column: span 4 }
+.mes, .rendimiento { grid-column: 1 / -1 } .monetizacion { grid-column: span 8 } .tareas { grid-column: span 4 }
 
 /* El billete rasgado del logo */
 .papel { background: var(--papel); color: var(--negro); border-radius: 4px 0 0 4px; padding-right: 44px; display: flex; flex-direction: column;
@@ -86,6 +86,14 @@ section { background: var(--panel); padding: 24px; border-radius: 4px }
 .mes .fila-t b { font-size: 1.75rem; letter-spacing: -.02em }
 .mes .barra { height: 18px }
 
+table { width: 100%; border-collapse: collapse; margin: 14px 0 12px; font-variant-numeric: tabular-nums }
+th, td { text-align: right; padding: 10px 0 10px 12px; font-weight: 700 }
+thead th { color: var(--tinta2); font-weight: 500; font-size: .875rem; vertical-align: bottom }
+td { white-space: nowrap }
+tbody tr { border-top: 1px solid var(--linea) }
+tbody th { text-align: left; padding-left: 0; font-weight: 500 }
+tbody th i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 10px }
+
 #tareas { list-style: none }
 #tareas li { display: flex; align-items: center; border-bottom: 1px solid var(--linea) }
 #tareas label { display: flex; gap: 12px; align-items: center; flex: 1; padding: 12px 0; cursor: pointer; min-width: 0; overflow-wrap: anywhere }
@@ -114,5 +122,6 @@ dialog::backdrop { background: rgb(0 0 0 / .7) }
 }
 @media (max-width: 620px) {
   #panel { padding: 16px 16px 40px } section { padding: 20px }
+  th, td { padding-left: 6px; font-size: .8125rem } tbody th i { margin-right: 6px } thead th { font-size: .75rem }
   .cifra { grid-column: 1 / -1 } #niveles { grid-template-columns: 1fr }
 }

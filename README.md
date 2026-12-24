@@ -18,19 +18,19 @@ El repositorio es público. Las cifras se guardan cifradas (AES-256-GCM) en `dat
 
 4. **Actions > Actualizar y publicar > Run workflow.** Después se ejecuta sola cada 3 horas.
 
-## Horas de reproducción automáticas
+## Horas, retención y CTR automáticos
 
-YouTube solo da las horas al dueño del canal. Sin este paso se pueden escribir a mano con el botón de «Objetivo mensual».
+YouTube solo da estas cifras al dueño del canal. Sin este paso las horas se pueden escribir a mano con el botón de «Objetivo mensual».
 
-1. En el mismo proyecto de Google Cloud activa *YouTube Analytics API*.
-2. Configura la pantalla de consentimiento de Google. Si ofrece el tipo de público *Personal*, elígelo: en modo *Testing* el permiso caduca a los 7 días.
-3. Crea un cliente OAuth de tipo *App de escritorio* y descarga su JSON. No lo subas al repositorio.
-4. Ejecuta `python3 autorizar.py cliente.json` y elige el canal. El permiso queda copiado en el portapapeles.
-5. Añade los secretos `YT_CLIENT_ID`, `YT_CLIENT_SECRET` y `YT_REFRESH_TOKEN_PAPEL`.
+1. Con la cuenta de Google del canal, crea un proyecto en [modo Personal](https://console.cloud.google.com/auth/overview/personal) con un cliente *Desktop app* y descarga su JSON. No lo subas al repositorio. En modo Personal el permiso no caduca a los 7 días.
+2. [Activa en ese mismo proyecto](https://console.cloud.google.com/flows/enableapi?apiid=youtubeanalytics.googleapis.com,youtubereporting.googleapis.com) *YouTube Analytics API* y *YouTube Reporting API*.
+3. Ejecuta `python3 autorizar.py`, elige el canal y pega el resultado como secreto `YT_ANALYTICS_PAPEL`.
+
+La API no da el dato «se quedaron viendo / deslizaron» de los Shorts: solo está en YouTube Studio.
 
 ## Añadir otro canal
 
-Añade una entrada en `config.json` con otra `clave` y, para las horas, su `YT_REFRESH_TOKEN_<CLAVE>` en los secretos y en `.github/workflows/publicar.yml`.
+Añade una entrada en `config.json` con otra `clave` y, para las horas, su línea en `autorizar.py` y su `YT_ANALYTICS_<CLAVE>` en los secretos y en `.github/workflows/publicar.yml`.
 
 ## Cómo se calcula
 
