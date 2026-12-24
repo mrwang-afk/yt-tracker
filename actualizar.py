@@ -99,8 +99,11 @@ def videos_publicos(lista_subidas):
 
 def permiso(secreto):
     """Cabecera de autorización a partir del secreto que genera autorizar.py."""
-    token = pedir("https://oauth2.googleapis.com/token",
-                  cuerpo={**json.loads(secreto), "grant_type": "refresh_token"})["access_token"]
+    try:
+        datos = {k: json.loads(secreto)[k] for k in ("client_id", "client_secret", "refresh_token")}
+    except (ValueError, KeyError, TypeError):
+        raise RuntimeError("El secreto YT_ANALYTICS no es el que copia autorizar.py.") from None
+    token = pedir("https://oauth2.googleapis.com/token", cuerpo={**datos, "grant_type": "refresh_token"})["access_token"]
     return {"Authorization": "Bearer " + token}
 
 
@@ -202,6 +205,8 @@ def main():
                 privado["horas_al"] = ahora.isoformat()
                 privado["retencion"] = retencion(c["id"], auth, hace28, hoy)
                 privado["ctr"] = miniaturas(auth, privado["ctr"], {v["id"] for v in videos if v["short"]})
+                print(f"{c['nombre']}: Analytics leído. Filas de horas: {len(privado['dias'])}. "
+                      f"Días con CTR: {len(privado['ctr']['dias'])}.")
             except RuntimeError as e:
                 fallos.append(f"{c['nombre']}: no se han podido leer todos los datos de Analytics. {e}")
         canales.append({**c, "subs": int(est["subscriberCount"]), "vistas": int(est["viewCount"]),
